@@ -1,12 +1,7 @@
-"""Independent Python cross-check of heat_exchanger_calculator.xlsx (Kern method).
-
-Reads the inputs straight from the workbook's Inputs sheet, recomputes every
-key result from first principles in Python, recalculates the workbook with
-LibreOffice, and compares each Excel value against the Python reference.
-Prints PASS/FAIL per check (tolerance 2% relative, except where noted).
-
-Usage:  python3 validate_hx.py [path/to/heat_exchanger_calculator.xlsx]
-"""
+# Check my Excel heat exchanger calculator.
+# I recompute the Kern design in Python, recalculate the workbook
+# with LibreOffice, and compare. Tolerance 2% unless noted.
+# Usage: python3 validate_hx.py [path/to/heat_exchanger_calculator.xlsx]
 import math
 import os
 import subprocess
@@ -18,7 +13,7 @@ import openpyxl
 XLSX = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "heat_exchanger_calculator.xlsx")
 
-# ------------------------------------------------------------------ inputs
+# inputs
 wb_in = openpyxl.load_workbook(XLSX, data_only=True)
 inp = wb_in["Inputs"]
 
@@ -34,7 +29,7 @@ d_o, d_i, L = iv("B31"), iv("B32"), iv("B33")
 pitch, Np, Nt = iv("B34"), iv("B36"), iv("B37")
 Ds, B, k_w = iv("B38"), iv("B39"), iv("B41")
 
-# ------------------------------------------------------- Python reference
+# Python reference
 def mu_water_andrade(T_C):
     T = T_C + 273.15
     return 2.414e-5 * 10 ** (247.8 / (T - 140.0))
@@ -123,7 +118,7 @@ ref = {
     "Shell-side pressure drop": dps,
 }
 
-# ------------------------------------------- recalculate workbook (LibreOffice)
+# recalculate workbook (LibreOffice)
 tmpdir = tempfile.mkdtemp(prefix="hx_recalc_")
 profile = os.path.join(tmpdir, "lo_profile")
 cmd = ["soffice", "--headless", "--norestore",
@@ -145,7 +140,7 @@ for row in calc.iter_rows(min_row=1, max_row=calc.max_row):
     if isinstance(label, str) and label in ref:
         xl[label] = row[3].value
 
-# ------------------------------------------------------------------- compare
+# compare
 REL_TOL = 0.02
 ABS_TOL = {  # for small ratios where a relative tolerance is meaningless
     "Energy-balance difference": 0.001,
@@ -190,6 +185,6 @@ print("-" * 100)
 print(f"{npass} passed, {nfail} failed (tolerance 2% relative; "
       "energy balance 0.1 pp, area margin 0.3 pp absolute)")
 if nfail == 0 and verdict == "DESIGN ACCEPTED":
-    print("ALL CHECKS PASSED — Excel and Python agree, design accepted.")
+    print("ALL CHECKS PASSED: Excel and Python agree, design accepted.")
     sys.exit(0)
 sys.exit(1)
