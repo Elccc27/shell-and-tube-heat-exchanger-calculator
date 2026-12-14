@@ -1,127 +1,70 @@
-# Shell-and-Tube Heat Exchanger Design Calculator — Kern Method
+# Shell-and-Tube Heat Exchanger Calculator
 
-An Excel design calculator for a single-phase shell-and-tube heat exchanger,
-built with the Kern method. Every result is a live Excel formula linked to the
-yellow input cells: change a flow, a temperature, a property or the geometry
-and the whole design updates.
+I built this Excel calculator to practice shell-and-tube heat exchanger design with the Kern method. Everything is a live formula linked to the yellow input cells, so if I change a flow, a temperature, or the geometry, the whole design updates.
 
 ## Files
 
-| File | What it is |
-|---|---|
-| `heat_exchanger_calculator.xlsx` | The calculator (Inputs, Calculations, Results, Worked example) |
-| `validate_hx.py` | Independent Python recomputation of every key result, compared against the recalculated workbook |
-| `README.md` | This file |
+- `heat_exchanger_calculator.xlsx`: the calculator (Inputs, Calculations, Results, Worked example)
+- `validate_hx.py`: a Python script I use to recompute the results and compare them with the workbook
 
-## Method (Kern, 1950)
+## Method
 
-- **Energy balance:** Q = m_dot × cp × ΔT on each side; the two duties must agree
-  (worked example: 0.03% difference).
-- **LMTD** for counter-current flow, with the Bowman–Mueller–Nagle **F correction
-  factor** for 1 shell pass / 2 tube passes.
-- **Tube side:** Dittus–Boelter, Nu = 0.023 Re^0.8 Pr^0.4 (heating), with the
-  Seider–Tate viscosity correction (mu / mu_w)^0.14.
-- **Shell side:** Kern correlation, Nu = 0.36 Re^0.55 Pr^(1/3), with the same
-  viscosity correction. Equivalent diameter for triangular pitch from the unit
-  cell: De = 4 × (0.433 p_t² − π d_o²/8) / (π d_o/2). Crossflow area
-  A_s = D_s × B × (p_t − d_o) / p_t. Valid for 2×10³ < Re_s < 10⁶.
-- **Wall temperature** is the heat-flux-weighted mean of the two bulk
-  temperatures (from the uncorrected coefficients); mu_w comes from the Andrade
-  equation for water, mu_w = 2.414×10⁻⁵ · 10^(247.8/(T−140)) Pa·s, T in K.
-- **Overall coefficient** on outside area, resistance in series:
-  1/U_o = 1/h_o + R_f,o + d_o ln(d_o/d_i)/(2 k_w) + R_f,i (d_o/d_i) + (1/h_i)(d_o/d_i).
-- **Pressure drops:** tube side, Kern form Δp_t = [4 f_t (L/d_i) + 4] N_p (rho v²/2)
-  with the Petukhov friction factor f_t = (1.58 ln Re_t − 3.28)^−2; shell side,
-  Δp_s = f_s G_s² (N_b+1) D_s / (2 rho_s D_e phi_s) with Kern's
-  f_s = exp(0.576 − 0.19 ln Re_s), valid 400 < Re_s < 10⁶.
-- **Checks:** energy balance ≤ 1%, F ≥ 0.8, tube-side velocity 1–2 m/s,
-  shell-side velocity 0.3–1.0 m/s, area margin 0–10%, tube-side Δp ≤ 70 kPa,
-  shell-side Δp ≤ 35 kPa. All limits are inputs on the Inputs sheet.
+I used the Kern method (1950):
+
+- Energy balance on both sides, Q = m_dot x cp x dT. The two duties have to agree.
+- LMTD for counter-current flow, with the F correction factor for 1 shell pass and 2 tube passes.
+- Tube side: Dittus-Boelter with the Seider-Tate viscosity correction.
+- Shell side: Kern correlation, with the equivalent diameter for triangular pitch. Valid for 2,000 < Re_s < 1,000,000.
+- Wall temperature from the heat-flux-weighted mean of the two bulk temperatures, and wall viscosity from the Andrade equation for water.
+- Overall coefficient U_o on the outside area, with fouling and wall resistance in series.
+- Pressure drops on both sides, Kern form on the tube side and Kern friction factor on the shell side.
+
+My checks: energy balance within 1%, F at least 0.8, tube velocity 1 to 2 m/s, shell velocity 0.3 to 1.0 m/s, area margin 0 to 10%, tube-side pressure drop under 70 kPa, shell-side under 35 kPa. The limits are inputs, so I can change them.
 
 ## Worked example
 
-Cooling 4.0 kg/s of hot water from 90 °C to 50 °C (shell side) with 10.67 kg/s
-of cooling water from 25 °C to 40 °C (tube side). One shell pass, two tube
-passes, 96 tubes (19.05 mm OD × 16.56 mm ID × 3.66 m, 25.4 mm triangular
-pitch), shell ID 0.350 m, 23 segmental baffles at 150 mm spacing, 25% cut.
+I cool 4.0 kg/s of hot water from 90 C to 50 C on the shell side with 10.67 kg/s of cooling water from 25 C to 40 C on the tube side. One shell pass, two tube passes, 96 tubes (19.05 mm OD, 16.56 mm ID, 3.66 m long, 25.4 mm triangular pitch), shell ID 0.350 m, 23 segmental baffles at 150 mm spacing, 25% cut.
 
 | Quantity | Value |
 |---|---|
-| Heat duty Q | 668.6 kW (hot 668.5, cold 668.7; 0.03% apart) |
+| Heat duty Q | 668.6 kW (hot 668.5, cold 668.7) |
 | LMTD | 36.07 K |
-| F (1 shell / 2 tube passes) | 0.915 |
-| Corrected ΔT_m | 33.02 K |
-| Tube-side coefficient h_i | 5,237 W/m²·K |
-| Shell-side coefficient h_o | 3,221 W/m²·K |
-| Overall coefficient U_o | 1,010 W/m²·K |
-| Required area | 20.04 m² |
-| Available area | 21.03 m² |
+| F factor | 0.915 |
+| Corrected dT_m | 33.02 K |
+| h_i (tube) | 5,237 W/m2.K |
+| h_o (shell) | 3,221 W/m2.K |
+| U_o | 1,010 W/m2.K |
+| Required area | 20.04 m2 |
+| Available area | 21.03 m2 |
 | Area margin | +4.9% |
-| Tube-side velocity | 1.04 m/s |
-| Shell-side velocity | 0.31 m/s |
-| Tube-side pressure drop | 10.3 kPa |
-| Shell-side pressure drop | 6.6 kPa |
-| Verdict | DESIGN ACCEPTED (all 7 checks pass) |
+| Tube velocity | 1.04 m/s |
+| Shell velocity | 0.31 m/s |
+| Tube pressure drop | 10.3 kPa |
+| Shell pressure drop | 6.6 kPa |
 
-### Where every property value comes from
+All 7 checks pass, so the design is accepted.
 
-Hot-water properties at the 70 °C bulk mean and cold-water properties at the
-32.5 °C bulk mean are from Incropera, *Fundamentals of Heat and Mass
-Transfer*, Table A.6 (water, 1 atm). Cold-water values are linearly
-interpolated between the 30 °C and 35 °C rows. Fouling resistances
-(0.0002 m²·K/W each side) are TEMA typical values for water. Tube wall
-conductivity 45 W/m·K is the standard carbon-steel value. The cooling-water
-flow (10.67 kg/s) is set from the energy balance so the two duties agree.
+Water properties come from Incropera Table A.6 at the bulk mean temperatures (70 C hot side, 32.5 C cold side, interpolated). Fouling resistance is 0.0002 m2.K/W on each side, a TEMA typical value for water. Tube wall conductivity is 45 W/m.K for carbon steel.
 
-### How the geometry was reached
+Getting the geometry right took a few tries. My first trial was under-surfaced at -1.3% margin, the second was way over at +32.5%, and the final one landed at +4.9%.
 
-- Trial 1: 3.00 m tubes, 124 tubes, baffle spacing 0.20 m → margin −1.3%
-  (under-surfaced, rejected).
-- Trial 2: 4.88 m tubes, 96 tubes, baffle spacing 0.20 m → margin +32.5%
-  (grossly over-surfaced, rejected).
-- Trial 3: 3.66 m tubes, 100 tubes, baffle spacing 0.15 m → margin +8.3%.
-- Final: 3.66 m tubes, 96 tubes, shell ID 0.350 m, baffle spacing 0.15 m →
-  margin +4.9%, all checks pass.
+## How I use it
 
-## How to use
+1. Change the yellow cells on Inputs.
+2. Read the answer on Results, and follow the steps on Calculations.
+3. Negative margin means I need more tubes or longer tubes. Margin over 10% means I can take some out.
+4. If a velocity or pressure drop check fails, I change the tube count, baffle spacing, or shell diameter.
+5. I keep F above 0.8. Below that I would add a second shell pass.
 
-1. Change any yellow cell on **Inputs** (flows, temperatures, properties,
-   geometry, design limits).
-2. Read the design on **Results**; follow the step-by-step numbers on
-   **Calculations**.
-3. If the area margin is negative, add tubes or length; if it is above 10%,
-   remove tubes or shorten the tubes.
-4. If a velocity or pressure-drop check fails, change the tube count
-   (tube side) or the baffle spacing / shell diameter (shell side).
-5. Keep F above 0.8; below that, add a second shell pass or change the
-   temperatures.
+## Limits
 
-## Assumptions and limits
-
-- Single-phase flow on both sides; no condensation, boiling or phase change.
-- Constant properties evaluated at the bulk mean temperature of each stream.
-- Kern method: 25% segmental baffles, uniform baffle spacing, no leakage or
-  bypass correction. Bell–Delaware would refine the shell-side coefficient and
-  pressure drop.
-- Fully developed turbulent flow in the tubes (Re_t ≈ 22,500) and on the shell
-  side (Re_s ≈ 13,800); the correlations apply in these ranges.
-- Fouling resistances are TEMA typical values, not measured values.
-- No mechanical design: no TEMA class, no nozzle sizing, no vibration check,
-  no materials selection beyond the carbon-steel tube wall conductivity.
-- This is a design calculation with a textbook-style case, not a laboratory
-  validation. No experimental data was used.
+- Single-phase only. No condensation or boiling.
+- Constant properties at the bulk mean temperature.
+- Kern method with 25% segmental baffles and no leakage or bypass correction. Bell-Delaware would be more accurate on the shell side.
+- Turbulent flow on both sides (Re_t about 22,500, Re_s about 13,800).
+- No mechanical design: no TEMA class, nozzle sizing, or vibration check.
+- This is a textbook-style design case. I did not validate it against lab data.
 
 ## Cross-check
 
-`validate_hx.py` reads the inputs from the workbook, recomputes every key
-result independently in Python, recalculates the workbook with LibreOffice,
-and compares. Result, 2026-12-01:
-
-- **23 of 23 quantities PASS** at 2% relative tolerance (energy-balance
-  difference and area margin checked on absolute tolerances of 0.1 and
-  0.3 percentage points). Every difference is 0.00% — the Excel formulas and
-  the Python recomputation agree exactly.
-- All 7 design checks PASS; workbook verdict: **DESIGN ACCEPTED**.
-
-Run it with `python3 validate_hx.py` (optional path argument for the .xlsx).
-It needs LibreOffice (`soffice`) on PATH for the recalculation step.
+`validate_hx.py` reads the inputs, recomputes everything in Python, recalculates the workbook with LibreOffice, and compares. All 23 quantities match within 2%, and all 7 design checks pass. Run it with `python3 validate_hx.py`. It needs LibreOffice on PATH.
