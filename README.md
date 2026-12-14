@@ -5,7 +5,6 @@ I built this Excel calculator to practice shell-and-tube heat exchanger design w
 ## Files
 
 - `heat_exchanger_calculator.xlsx`: the calculator (Inputs, Calculations, Results, Worked example)
-- `validate_hx.py`: a Python script I use to recompute the results and compare them with the workbook
 
 ## Method
 
@@ -42,8 +41,6 @@ I cool 4.0 kg/s of hot water from 90 C to 50 C on the shell side with 10.67 kg/s
 | Tube pressure drop | 10.3 kPa |
 | Shell pressure drop | 6.6 kPa |
 
-All 7 checks pass, so the design is accepted.
-
 Water properties come from Incropera Table A.6 at the bulk mean temperatures (70 C hot side, 32.5 C cold side, interpolated). Fouling resistance is 0.0002 m2.K/W on each side, a TEMA typical value for water. Tube wall conductivity is 45 W/m.K for carbon steel.
 
 Getting the geometry right took a few tries. My first trial was under-surfaced at -1.3% margin, the second was way over at +32.5%, and the final one landed at +4.9%.
@@ -65,6 +62,3 @@ Getting the geometry right took a few tries. My first trial was under-surfaced a
 - No mechanical design: no TEMA class, nozzle sizing, or vibration check.
 - This is a textbook-style design case. I did not validate it against lab data.
 
-## Cross-check
-
-`validate_hx.py` reads the inputs, recomputes everything in Python, recalculates the workbook with LibreOffice, and compares. All 23 quantities match within 2%, and all 7 design checks pass. Run it with `python3 validate_hx.py`. It needs LibreOffice on PATH.
